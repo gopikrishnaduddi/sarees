@@ -1,0 +1,733 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Taana · Six Yards in 3D</title>
+<meta name="description" content="A scroll-through saree journey in real-time 3D: a spool, a loom, six flowing yards of silk, a weave atlas and a studio where you design your own. A design concept.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Hind:wght@400;500;600;700&family=Rozha+One&display=swap">
+<style>
+/* VOICE   a weaver's evening: unhurried, warm, exact about craft
+   IDEA    the page is a handloom: one thread on a spool becomes a saree as you scroll
+   PICTURE real-time 3D silk (spool, loom, six flowing yards, a cloth you can pull), lit so the zari glints
+   COLOUR+TYPE peacock-green night, rani pink, zari gold, ivory; Rozha One titles over Hind
+   LAYOUT  fixed 3D stage with scroll-scrubbed chapters; words left, tools right; phones put words under the picture */
+:root{color-scheme:dark;--pk:#0a2826;--rani:#c2185b;--zari:#e2b04a;--iv:#f5ecdc;--ink:#1c1512;--m:clamp(16px,4vw,56px);--hd:68px;--bt:clamp(18px,4vh,40px)}
+:root[data-theme=light],:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0;margin:0;padding:0}
+body{background:var(--pk);color:var(--iv);font:16px/1.55 Hind,system-ui,sans-serif;overflow-x:clip;-webkit-font-smoothing:antialiased}
+button,input{font:inherit;color:inherit;background:none;border:0;outline:0}
+button,a{cursor:pointer;-webkit-tap-highlight-color:transparent}a{color:inherit;text-decoration:none}
+:focus-visible{outline:2px solid var(--zari)!important;outline-offset:3px}
+h1,h2,h3{font-family:"Rozha One",Georgia,serif;font-weight:400;line-height:1.04;text-wrap:balance}
+.sm{font-size:14px;font-weight:500;color:#f5ecdcc9}
+.btn{height:48px;padding:0 22px;border-radius:99px;font-weight:600;display:inline-flex;align-items:center;justify-content:center;gap:8px;white-space:nowrap;transition:transform .2s,background .2s,color .2s,filter .2s}
+.btn:hover{transform:translateY(-2px)}.btn.r{background:var(--rani);color:#fff}.btn.r:hover{filter:brightness(1.12)}
+.btn.o{border:1.5px solid #f5ecdcb3}.btn.o:hover{background:var(--iv);color:var(--ink)}
+.btn.k{border:1.5px solid #1c151259;color:var(--ink)}.btn.k:hover{background:var(--ink);color:var(--iv)}.btn[disabled]{opacity:.6;pointer-events:none}
+.card{background:var(--iv);color:var(--ink);border-radius:20px;box-shadow:0 30px 60px -24px #000d}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+#load{position:fixed;inset:0;z-index:90;background:var(--pk);display:grid;place-content:center;justify-items:center;gap:14px;transition:opacity .7s,visibility 0s .7s}
+#load.off{opacity:0;visibility:hidden}#load b{font:400 52px/1 "Rozha One",serif;color:var(--zari)}
+#load i{width:170px;height:2px;background:#ffffff22;display:block}#load s{display:block;height:100%;width:0;background:var(--zari);transition:width .35s}
+#load small{position:absolute;bottom:24px;left:16px;right:16px;text-align:center;font-size:13px;opacity:.65}
+</style>
+<div id="load"><b>Taana</b><p id="lmsg">Warping the loom</p><i><s id="lbar"></s></i><small>A design concept · not a real store</small></div>
+
+<style>
+#hdr{position:fixed;inset:0 0 auto;z-index:40;height:var(--hd);display:flex;align-items:center;gap:22px;padding:0 var(--m);background:linear-gradient(#0a2826d9,#0a282600)}
+.brand{display:flex;align-items:baseline;gap:10px;margin-right:auto}.brand b{font:400 30px/1 "Rozha One",serif;color:var(--zari)}.brand span{font-size:13px;opacity:.75}
+#hdr nav{display:flex;gap:22px;font-weight:500;font-size:15px}#hdr nav a{padding:10px 0;opacity:.82;position:relative}
+#hdr nav a:hover,#hdr nav a.on{opacity:1}#hdr nav a.on::after{content:"";position:absolute;left:0;right:0;bottom:4px;height:2px;background:var(--zari)}
+#snd,#menuBtn{height:44px;padding:0 16px;border-radius:99px;border:1.5px solid #f5ecdc66;font-size:14px;font-weight:600}
+#snd[aria-pressed=true]{border-color:var(--zari);color:var(--zari)}#menuBtn{display:none}
+#hdr .cta{height:44px}
+#rail{position:fixed;right:calc(var(--m)*.45);top:50%;transform:translateY(-50%);z-index:35;display:flex;flex-direction:column;gap:6px;align-items:flex-end;font-size:13px}
+#rail button{display:flex;align-items:center;gap:8px;min-height:24px}#rail span{opacity:0;transform:translateX(6px);transition:.25s;white-space:nowrap}
+#rail i{display:block;width:14px;height:2px;border-radius:2px;background:currentColor;opacity:.5;transition:.25s}
+#rail button:hover span,#rail button.on span{opacity:1;transform:none}#rail button.on i{width:28px;height:3px;background:var(--zari);opacity:1}
+@media(max-width:820px){#hdr nav,#hdr .cta,.brand span,#rail{display:none}#menuBtn{display:block}#hdr{gap:8px}}
+</style>
+<header id="hdr">
+  <a class="brand" data-go="thread" href="#"><b>Taana</b><span>a handloom concept</span></a>
+  <nav aria-label="Chapters"><a data-go="loom">The loom</a><a data-go="yards">Six yards</a><a data-go="atlas">Weaves</a><a data-go="studio">Studio</a><a data-go="trunk">Trunk</a></nav>
+  <button id="snd" aria-pressed="false">Tanpura off</button>
+  <a class="btn r cta" data-go="studio">Design yours</a>
+  <button id="menuBtn" aria-expanded="false">Menu</button>
+</header>
+<aside id="rail" aria-label="Chapters"></aside>
+
+<style>
+#stage{position:fixed;inset:0;height:100vh;height:100svh;overflow:hidden;contain:strict;background:radial-gradient(120% 90% at 70% 40%,#14504b,#0a2826 60%)}
+#gl{position:absolute;inset:0;width:100%;height:100%;display:block;touch-action:pan-y}
+#films{position:absolute;inset:0;pointer-events:none}#films video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:0}
+#scrim{position:absolute;inset:0;pointer-events:none;background:linear-gradient(90deg,#0a2826eb 0,#0a2826a6 30%,#0a282600 56%)}
+#tags{position:absolute;inset:0;pointer-events:none;overflow:hidden}
+.tg{position:absolute;left:0;top:0;margin:-7px 0 0 -7px;display:flex;align-items:flex-start;gap:8px;opacity:0;will-change:transform}
+.tg::before{content:"";flex:none;width:14px;height:14px;border-radius:50%;background:var(--zari);box-shadow:0 0 0 5px #e2b04a40}
+.tg span{background:#0a2826d9;border:1px solid #e2b04a73;border-radius:8px;padding:3px 10px;font-size:14px;font-weight:600;white-space:nowrap;margin-top:-6px}
+.tg small{display:block;font-size:13px;font-weight:400;opacity:.8}
+#ui{position:absolute;inset:0;z-index:10;pointer-events:none}
+.sc{position:absolute;inset:0;opacity:0;visibility:hidden;pointer-events:none;display:flex;flex-direction:column;justify-content:center;padding:calc(var(--hd) + 20px) calc(var(--m) + 64px) var(--bt) var(--m);will-change:opacity,transform}
+.sc>*{pointer-events:auto}.sc.top{justify-content:flex-start;padding-top:calc(var(--hd) + 5vh)}
+.blk{max-width:480px}.blk h2{font-size:clamp(34px,3.6vw,52px);margin-top:10px}
+.hero{font-size:clamp(48px,6.4vw,100px);line-height:.98;margin-top:12px}
+.lead{font-size:17px;max-width:40ch;margin-top:16px;color:#f5ecdce8}
+.row{display:flex;flex-wrap:wrap;gap:10px;margin-top:24px;align-items:center}
+.hint{position:absolute;left:50%;bottom:var(--bt);transform:translateX(-50%);display:flex;align-items:center;gap:10px;font-size:14px;white-space:nowrap;color:#f5ecdcd9}
+.ring{width:34px;height:34px;border:1.5px solid currentColor;border-radius:50%;display:grid;place-items:center;animation:bob 1.8s ease-in-out infinite}
+@keyframes bob{50%{transform:translateY(5px)}}
+.cnt{font-size:15px;color:#f5ecdcd9}.cnt b{color:var(--zari);font-size:18px}
+#veil{position:absolute;inset:0;z-index:30;background:var(--pk);opacity:0;visibility:hidden;pointer-events:none;transition:opacity .32s,visibility 0s .32s}
+#veil.on{opacity:1;visibility:visible;transition:opacity .32s}
+#track{position:relative;width:1px;pointer-events:none}
+@media(max-width:820px){
+  #scrim{background:linear-gradient(0deg,#0a2826f5 0,#0a2826bf 36%,#0a282600 60%)}
+  .sc,.sc.top{justify-content:flex-end;padding:calc(var(--hd) + 10px) var(--m) max(18px,var(--bt))}
+  .blk{max-width:none}.hint{display:none}.tg small{display:none}.lead{font-size:16px}.row{margin-top:16px}
+}
+</style>
+<main id="stage">
+  <canvas id="gl" aria-label="Interactive 3D scene of a saree being spun, woven and draped"></canvas>
+  <div id="films"></div>
+  <div id="scrim"></div>
+  <div id="tags">
+    <div class="tg" data-t="warp"><span>Warp<small>runs the full length</small></span></div>
+    <div class="tg" data-t="shed"><span>Shed<small>the opening for the weft</small></span></div>
+    <div class="tg" data-t="shuttle"><span>Shuttle<small>carries the weft across</small></span></div>
+    <div class="tg" data-t="cloth"><span>Woven cloth<small>your design, pick by pick</small></span></div>
+    <div class="tg" data-t="body"><span>Body<small>most of the six yards</small></span></div>
+    <div class="tg" data-t="border"><span>Border<small>runs down both long edges</small></span></div>
+    <div class="tg" data-t="pallu"><span>Pallu<small>the decorated end</small></span></div>
+  </div>
+  <div id="ui">
+
+    <section class="sc" data-s="thread">
+      <div class="blk">
+        <p class="sm">Handwoven sarees · a design concept</p>
+        <h1 class="hero">Six yards begin with one thread.</h1>
+        <p class="lead">Follow it off the spool, through the loom and into the silk, then weave a saree of your own.</p>
+        <div class="row"><button class="btn r" data-go="studio">Design your saree</button><button class="btn o" id="tour">Take the journey</button></div>
+      </div>
+      <div class="hint"><span class="ring">↓</span>Scroll, or click the spool</div>
+    </section>
+
+    <section class="sc" data-s="loom">
+      <div class="blk">
+        <p class="sm">The loom</p>
+        <h2>Warp holds the length. Weft carries the colour.</h2>
+        <p class="lead">The weaver lifts every other warp thread to open a shed, sends the shuttle through, then beats the new pick tight against the cloth. A saree grows like this, one pick at a time.</p>
+        <div class="row"><button class="btn r" id="throw">Throw the shuttle</button><span class="cnt"><b data-b="picks">0</b> picks woven so far</span></div>
+      </div>
+    </section>
+
+    <section class="sc top" data-s="yards">
+      <div class="blk">
+        <p class="sm">Six yards · about 5.5 metres</p>
+        <h2>One unstitched length, worn a hundred ways.</h2>
+        <p class="lead">No seams and no pattern pieces. Body, borders and pallu come off the loom as a single cloth, and the drape does the rest.</p>
+      </div>
+      <div class="hint"><span class="ring">↔</span>Sweep your cursor to stir the silk</div>
+    </section>
+
+    <section class="sc" data-s="pallu">
+      <div class="blk">
+        <p class="sm">The pallu</p>
+        <h2>The end everyone sees.</h2>
+        <p class="lead">It falls over the shoulder and down the back, so weavers save their densest zari for it. Fine zari is silver wire washed in gold and wound around silk.</p>
+        <p class="lead">Move your cursor to sweep a lamp across the metal thread.</p>
+      </div>
+    </section>
+
+<style>
+.atl{width:min(440px,100%);padding:24px 26px 20px}
+.atl .sm,.tcard .sm{color:#1c1512a8}.atl h2{font-size:clamp(34px,3.3vw,48px);margin-top:6px}
+.atl .place{font-weight:600;color:var(--rani);margin-top:2px}.atl p{margin-top:10px}.atl .feel b{font-weight:600}
+.nav{width:44px;height:44px;border-radius:50%;border:1.5px solid #1c151247;font-size:18px;color:var(--ink)}.nav:hover{background:var(--ink);color:var(--iv)}
+.note{font-size:13px;color:#1c1512a8;margin-top:12px}
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+.chip{min-height:44px;padding:0 15px;border-radius:99px;border:1.5px solid #1c151233;font-weight:500;font-size:15px;background:#ffffff80;color:var(--ink);transition:background .2s,color .2s,border-color .2s}
+.chip:hover{border-color:var(--ink)}.chip.on{background:var(--ink);color:var(--iv);border-color:var(--ink)}
+.dark{margin-top:14px;max-width:560px}.dark .chip{background:#0a2826b3;color:var(--iv);border-color:#f5ecdc59}.dark .chip.on{background:var(--iv);color:var(--ink);border-color:var(--iv)}
+@media(max-width:820px){.atl{width:100%;padding:16px 18px;max-height:56svh;overflow:auto}.atl h2{font-size:32px}.atl p{margin-top:6px;font-size:15px}
+  .dark{order:-1;flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;margin:0 calc(var(--m)*-1) 10px;padding:0 var(--m);max-width:none}.dark .chip{flex:none}}
+</style>
+    <section class="sc" data-s="atlas">
+      <div class="card atl">
+        <p class="sm">Weaves of India · six of many</p>
+        <h2 data-a="name">Kanjeevaram</h2>
+        <p class="place" data-a="place"></p>
+        <p data-a="look"></p>
+        <p class="feel"><b>On the body:</b> <span data-a="feel"></span></p>
+        <div class="row"><button class="nav" id="aPrev" aria-label="Previous weave">←</button><button class="nav" id="aNext" aria-label="Next weave">→</button><button class="btn r" id="aStart">Start from this weave</button></div>
+        <p class="note">The hanging panels are simplified studies of each weave, not reproductions.</p>
+      </div>
+      <div class="chips dark" id="aChips" aria-label="Choose a weave"></div>
+    </section>
+
+<style>
+.panel{position:absolute;right:calc(var(--m) + 48px);top:calc(var(--hd) + 10px);bottom:var(--bt);width:min(390px,40vw);display:flex;flex-direction:column;overflow:hidden}
+.pbody{flex:1;overflow:auto;padding:22px 22px 8px;overscroll-behavior:contain;scrollbar-width:thin}
+.panel h3{font-size:32px}.panel .from{font-size:15px;margin-top:4px;color:#1c1512b3}
+.grp{margin-top:16px}.grp>span{display:block;font-size:14px;font-weight:600;margin-bottom:8px}.grp>span em{font-style:normal;font-weight:400;color:#1c1512a8;margin-left:6px}
+.sw{display:grid;grid-template-columns:repeat(auto-fill,minmax(40px,1fr));gap:6px}
+.swt{aspect-ratio:1;min-height:40px;border-radius:50%;background:var(--c);box-shadow:inset 0 0 0 1px #0003;transition:box-shadow .2s}
+.swt.on{box-shadow:0 0 0 2px var(--iv),0 0 0 4px var(--ink)}
+.pfoot{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:14px 22px 18px;border-top:1px solid #1c15121f}
+.pfoot b{font-size:22px;font-weight:700;display:block;white-space:nowrap}.pfoot small{font-size:13px;color:#1c1512a8}
+.clothbar{position:absolute;left:var(--m);bottom:var(--bt);display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.pill{min-height:44px;padding:0 18px;border-radius:99px;border:1.5px solid #f5ecdc80;font-weight:600;background:#0a2826b3}
+.pill[aria-pressed=true]{background:var(--zari);color:var(--ink);border-color:var(--zari)}.tip{font-size:14px;color:#f5ecdcd9}
+@media(max-width:820px){.panel{position:static;width:100%;height:44svh}.pbody{padding:14px 16px 4px}.panel h3{font-size:26px}.grp{margin-top:12px}
+  .clothbar{top:calc(var(--hd) + 2px);bottom:auto}.tip{display:none}.pfoot{padding:10px 16px 12px}}
+</style>
+    <section class="sc" data-s="studio">
+      <div class="clothbar">
+        <button class="pill" id="wind" aria-pressed="false">Wind</button>
+        <button class="pill" id="drop">Let it fall</button>
+        <span class="tip">Grab the silk and pull it</span>
+      </div>
+      <div class="card panel" id="panel"><div class="pbody">
+        <h3>Weave it your way</h3>
+        <p class="from">Started from <b data-b="weaveName"></b>. Every change re-weaves the silk.</p>
+        <div class="grp"><span>Weave</span><div class="chips" id="cWeave"></div></div>
+        <div class="grp"><span>Body <em data-b="bodyName"></em></span><div class="sw" id="cBody"></div></div>
+        <div class="grp"><span>Border <em data-b="borderName"></em></span><div class="sw" id="cBorder"></div></div>
+        <div class="grp"><span>Zari</span><div class="chips" id="cZari"></div></div>
+        <div class="grp"><span>Body motif</span><div class="chips" id="cMotif"></div></div>
+        <div class="grp"><span>Border motif</span><div class="chips" id="cEdge"></div></div>
+        <div class="grp"><span>Pallu</span><div class="chips" id="cPallu"></div></div>
+        <div class="grp"><span>Fabric</span><div class="chips" id="cFabric"></div></div>
+        </div><div class="pfoot"><div><b data-b="price"></b><small>Sample price · concept only</small></div><button class="btn r" data-go="trunk">Add to trunk →</button></div>
+      </div>
+    </section>
+
+<style>
+.tcard{width:min(460px,100%);max-height:calc(100svh - var(--hd) - 30px);overflow:auto;padding:18px 24px;overscroll-behavior:contain;scrollbar-width:thin}.tcard .row{margin-top:14px}.tcard .note{margin-top:8px}
+.thd{display:flex;justify-content:space-between;gap:12px;font-size:14px;font-weight:600;color:#1c1512b3}.tcard h2{font-size:clamp(30px,3vw,42px);margin-top:4px}
+#strip{display:block;width:100%;height:auto;aspect-ratio:4/1;border-radius:6px;margin-top:10px;box-shadow:0 10px 20px -12px #000a}
+.spec{display:grid;grid-template-columns:auto minmax(0,1fr);gap:1px 16px;margin-top:10px;font-size:15px}.spec dt{color:#1c1512a8}.spec dd{font-weight:500;text-align:right}
+.fld{display:block;margin-top:10px}.fld span{font-size:14px;font-weight:600}
+.fld input{display:block;width:100%;height:44px;border-bottom:1.5px solid #1c151247;font-size:16px;color:var(--ink)}.fld input:focus{border-color:var(--rani)}.fld input::placeholder{color:#1c151266}
+.bill{margin-top:12px;border-top:1px dashed #1c151247;padding-top:8px;font-size:15px}.bill div{display:flex;justify-content:space-between;gap:12px;padding:1px 0}
+.bill b{white-space:nowrap;font-weight:600}.bill .tot{font-size:19px;font-weight:700;border-top:1px solid #1c15121f;margin-top:6px;padding-top:8px}
+@media(max-width:820px){.tcard{width:100%;max-height:56svh;padding:16px 18px}}
+</style>
+    <section class="sc" data-s="trunk">
+      <div class="card tcard">
+        <div class="thd"><span>Your saree</span><span data-b="ref"></span></div>
+        <h2 data-b="trunkHead">Ready for the loom.</h2>
+        <canvas id="strip" width="800" height="200" aria-label="Your saree laid flat, from body to pallu"></canvas>
+        <dl class="spec">
+          <dt>Started from</dt><dd data-b="weaveName"></dd>
+          <dt>Body</dt><dd data-b="bodyName"></dd>
+          <dt>Border</dt><dd data-b="borderName"></dd>
+          <dt>Zari</dt><dd data-b="zariName"></dd>
+          <dt>Motifs</dt><dd data-b="motifs"></dd>
+          <dt>Pallu</dt><dd data-b="palluName"></dd>
+          <dt>Length</dt><dd>5.5 m, plus a 0.8 m blouse piece</dd>
+        </dl>
+        <label class="fld"><span>Name on the gift tag</span><input id="gname" maxlength="28" placeholder="For Amma" autocomplete="off" spellcheck="false"></label>
+        <div class="bill">
+          <div><span>Fabric · <span data-b="fabName"></span></span><b data-b="pFab"></b></div>
+          <div><span>Weaving and loom time</span><b data-b="pWeave"></b></div>
+          <div><span>Zari</span><b data-b="pZari"></b></div>
+          <div><span>Motif and pallu work</span><b data-b="pWork"></b></div>
+          <div class="tot"><span>Total</span><b data-b="price"></b></div>
+        </div>
+        <div class="row"><button class="btn r" id="order">Place sample order</button><button class="btn k" id="copy">Copy the design</button></div>
+        <p class="note">Sample prices on a concept site. Nothing is charged and nothing is sent.</p>
+      </div>
+    </section>
+
+<style>
+.foot{justify-content:center;padding-bottom:0}.foot .blk{margin-top:4vh}.foot h2{color:#fff6e6}
+.foot footer{margin-top:auto;padding-bottom:clamp(16px,3vh,30px)}
+.fcols{display:grid;grid-template-columns:repeat(3,minmax(0,1fr)) minmax(0,1.3fr);gap:24px;font-size:15px}
+.fcols h5{font-size:14px;font-weight:600;color:var(--zari);margin-bottom:6px}.fcols a{display:block;line-height:2;opacity:.9;width:max-content}.fcols a:hover{opacity:1;text-decoration:underline;text-underline-offset:4px}
+.fcols p{opacity:.85;max-width:34ch}
+.nl .in{display:flex;align-items:center;border:1px solid #f5ecdc80;border-radius:99px;padding:4px 4px 4px 16px}.nl input{flex:1;height:40px;font-size:16px}
+.nl button{background:var(--iv);color:var(--ink);border-radius:99px;height:40px;padding:0 16px;font-weight:600}
+.legal{display:flex;flex-wrap:wrap;gap:8px 24px;margin-top:18px;font-size:13px;opacity:.75}
+@media(max-width:820px){.foot{justify-content:flex-end}.fcols{grid-template-columns:1fr 1fr;gap:14px;font-size:14px}.fcols .care{display:none}.nl{grid-column:1/-1}.foot .blk{margin:0 0 14px}}
+</style>
+    <section class="sc foot" data-s="footer">
+      <div class="blk">
+        <h2>Worn for years, then handed down.</h2>
+        <p class="lead">Every saree here began as one thread on a spool. Yours can too.</p>
+        <div class="row"><button class="btn r" data-go="studio">Design another</button><button class="btn o" data-go="thread">Start again</button></div>
+      </div>
+      <footer>
+        <div class="fcols">
+          <div><h5>The craft</h5><a data-go="thread">Thread</a><a data-go="loom">Loom</a><a data-go="pallu">Pallu</a></div>
+          <div><h5>Shop</h5><a data-go="atlas">Weaves</a><a data-go="studio">Studio</a><a data-go="trunk">Your trunk</a></div>
+          <div class="care"><h5>Care</h5><p>Dry clean silk. Store it folded in muslin, and refold along new lines every few months so the zari doesn't crack.</p></div>
+          <form class="nl" id="nl"><h5>New weaves by email</h5><div class="in"><input type="email" placeholder="you@example.com" aria-label="Email address"><button>Sign up</button></div></form>
+        </div>
+        <div class="legal"><span>Taana is a design concept, not a real store.</span><span>Prices and orders are samples.</span></div>
+      </footer>
+    </section>
+  </div>
+  <div id="veil"></div>
+</main>
+<div id="track"></div>
+
+<style>
+#menu{position:fixed;inset:0;z-index:60;background:#0a2826f7;display:flex;flex-direction:column;justify-content:center;padding:var(--m);opacity:0;visibility:hidden;transition:opacity .3s,visibility 0s .3s}
+#menu.on{opacity:1;visibility:visible;transition:opacity .3s}#menu nav{display:flex;flex-direction:column}
+#menu nav a{font:400 30px/1.2 "Rozha One",serif;padding:10px 0;border-bottom:1px solid #f5ecdc1f}#menu p{font-size:13px;opacity:.65;margin-top:20px}
+#menuClose{position:absolute;right:var(--m);top:12px;height:44px;padding:0 16px;border:1.5px solid #f5ecdc66;border-radius:99px;font-weight:600}
+#toast{position:fixed;left:50%;bottom:24px;z-index:70;transform:translate(-50%,16px);max-width:calc(100vw - 32px);background:var(--iv);color:var(--ink);border-radius:14px;padding:12px 18px;font-weight:500;box-shadow:0 18px 40px -12px #000b;opacity:0;visibility:hidden;transition:.3s;text-align:center}
+#toast.on{opacity:1;visibility:visible;transform:translate(-50%,0)}
+@media(max-width:820px){#toast{bottom:auto;top:calc(var(--hd) + 6px)}}
+body.flat #gl{display:none}
+</style>
+<div id="menu" aria-hidden="true">
+  <button id="menuClose">Close</button>
+  <nav><a data-go="thread">The thread</a><a data-go="loom">The loom</a><a data-go="yards">Six yards</a><a data-go="pallu">The pallu</a><a data-go="atlas">Weaves</a><a data-go="studio">Studio</a><a data-go="trunk">Your trunk</a></nav>
+  <p>Taana is a design concept, not a real store.</p>
+</div>
+<div id="toast" role="status" aria-live="polite"></div>
+
+<script src="js/lib/three.min.js"></script>
+<script>window.THREE||document.write('<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"><\/script>')</script>
+<script>
+{
+"use strict";
+const $=(s,r=document)=>r.querySelector(s),$$=(s,r=document)=>[...r.querySelectorAll(s)];
+const clamp=(v,a=0,b=1)=>Math.min(b,Math.max(a,v)),ramp=(t,a,b)=>clamp((t-a)/(b-a)),lerp=(a,b,p)=>a+(b-a)*p,eio=p=>p<.5?2*p*p:1-Math.pow(-2*p+2,2)/2;
+const small=()=>innerWidth<=820,RM=matchMedia("(prefers-reduced-motion: reduce)").matches,LOWP=small()||matchMedia("(pointer: coarse)").matches;
+const rng=s=>()=>(s=s*16807%2147483647)/2147483647;
+const hx=h=>{const n=parseInt(h.slice(1),16);return[n>>16&255,n>>8&255,n&255]};
+const mix=(a,b,p)=>{const B=hx(b);return"#"+hx(a).map((v,i)=>Math.round(lerp(v,B[i],p)).toString(16).padStart(2,"0")).join("")};
+const inr=n=>"₹"+n.toLocaleString("en-IN");
+
+/* ---------- the story: holds are chapters, moves are the flights between them ---------- */
+const SEQ=[["hold","thread",.55],["move","spin",1.5],["hold","loom",.9],["move","weave",1.6],["hold","yards",.8],["move","glide",1.3],["hold","pallu",.7],["move","turn",1.4],["hold","atlas",1],["move","lift",1.2],["hold","studio",1.3],["move","fold",.9],["hold","trunk",1],["move","home",1.2],["hold","footer",.7]];
+const HOLD={thread:{ch:"Thread",ox:-.17,oy:.2,scr:1},loom:{ch:"Loom",ox:-.1,oy:.14,scr:1},yards:{ch:"Six yards",ox:0,oy:.12,scr:.85},pallu:{ch:"Pallu",ox:-.14,oy:.16,scr:1},atlas:{ch:"Weaves",ox:-.18,oy:.24,scr:.55},studio:{ch:"Studio",ox:.17,oy:.16,scr:0},trunk:{ch:"Trunk",ox:-.2,oy:.26,scr:.35},footer:{ch:"Visit",ox:0,oy:0,scr:.75}};
+const T={},M={},ORDER=[];let total=0;
+SEQ.forEach(([k,n,len])=>{const o={kind:k,name:n,len,a:total,b:total+len};(k==="hold"?T:M)[n]=o;ORDER.push(o);total+=len});
+const HOLDS=ORDER.filter(o=>o.kind==="hold");HOLDS.forEach((h,i)=>{h.i=i;Object.assign(h,HOLD[h.name])});
+const segAt=t=>ORDER.find(o=>t<o.b)||ORDER[ORDER.length-1];
+function holdNear(t){const s=segAt(t);if(s.kind==="hold")return s;const i=ORDER.indexOf(s);return(t-s.a)/s.len<.5?ORDER[i-1]:ORDER[i+1]}
+
+/* Higgsfield film slots: put the path of a generated clip (shipped beside this page) on a move,
+   and it plays scrubbed by scroll over the 3D for that flight. Suggested shots:
+   spin  macro of gold zari unspooling, camera tracking the thread forward
+   weave camera gliding low through warp threads on a pit loom, shuttle flashing past
+   glide slow dolly along flowing silk to a zari-heavy pallu
+   turn  silk sarees hanging in a dim weaver's courtyard, camera drifting
+   home  sun-gold dust rising into a dusk sky */
+const FILM={spin:"",weave:"",glide:"",turn:"",lift:"",home:""};
+
+/* ---------- the catalogue ---------- */
+const COL=[["#a3121f","Kumkum red"],["#c2185b","Rani pink"],["#0f5f57","Peacock green"],["#d9a20b","Haldi yellow"],["#24306b","Indigo"],["#4a1942","Aubergine"],["#4f8a1c","Parrot green"],["#efe5cf","Ivory"],["#5a2a17","Kattha brown"],["#15120f","Ink black"],["#5a0a18","Wine"],["#1f6f8b","Peacock blue"]];
+const ZARI={gold:["#e2b04a","Gold"],silver:["#d6dade","Silver"],copper:["#c27a46","Antique copper"],thread:[null,"No zari, silk thread"]};
+const MOTIF=[["buti","Buti"],["mango","Mango"],["checks","Checks"],["jaal","Jaal"],["ikat","Ikat"],["bandhani","Bandhani"]];
+const EDGE=[["temple","Temple"],["wave","Creeper"],["beads","Rudraksha"],["plain","Zari bands"]];
+const PALLU=[["grand","Grand"],["bands","Stripes"],["rain","Gold rain"]];
+const FAB={silk:{n:"Silk",rough:.46,op:1,g:1,w:1,p:14000},silkcotton:{n:"Silk-cotton",rough:.7,op:.9,g:.85,w:1.4,p:6500},organza:{n:"Organza",rough:.36,op:.72,g:.7,w:1.9,p:8000}};
+const WEAVES={
+  kanjeevaram:{name:"Kanjeevaram",place:"Kanchipuram, Tamil Nadu",look:"Heavy mulberry silk with a bold contrasting border. Body and border are often woven separately and interlocked, a join called korvai. Temple borders and checks are signatures.",feel:"dense and lustrous; it holds a crisp pleat.",d:{body:"#0f5f57",border:"#c2185b",zari:"gold",motif:"checks",edge:"temple",pallu:"bands",fabric:"silk"}},
+  banarasi:{name:"Banarasi",place:"Varanasi, Uttar Pradesh",look:"Silk brocade worked thick with gold and silver zari: floral jaal, kalka (paisley) and creepers, a vocabulary that flowered under Mughal patronage.",feel:"weighty and formal; the classic North Indian bridal saree.",d:{body:"#a3121f",border:"#5a0a18",zari:"gold",motif:"jaal",edge:"wave",pallu:"grand",fabric:"silk"}},
+  chanderi:{name:"Chanderi",place:"Chanderi, Madhya Pradesh",look:"A sheer weave of silk and cotton, scattered with small gold butis and finished with a slim border.",feel:"light, airy and almost see-through; made for warm days.",d:{body:"#efe5cf",border:"#d9a20b",zari:"gold",motif:"buti",edge:"plain",pallu:"rain",fabric:"silkcotton"}},
+  paithani:{name:"Paithani",place:"Paithan and Yeola, Maharashtra",look:"Silk with a pallu woven like tapestry, traditionally peacocks and lotuses in gold. Small coin-like butis dot the body.",feel:"rich and ceremonial; a Maharashtrian heirloom.",d:{body:"#4a1942",border:"#4f8a1c",zari:"gold",motif:"buti",edge:"beads",pallu:"grand",fabric:"silk"}},
+  patola:{name:"Patola",place:"Patan, Gujarat",look:"Double ikat: warp and weft are both resist-dyed before weaving, so each motif appears only where the two meet. Look for crisp geometry with feathered edges.",feel:"fine and fluid; prized, and slow to make.",d:{body:"#a3121f",border:"#15120f",zari:"thread",motif:"ikat",edge:"beads",pallu:"bands",fabric:"silk"}},
+  bandhani:{name:"Bandhani",place:"Gujarat and Rajasthan",look:"Not a weave but a dye craft: the cloth is pinched into thousands of tiny knots and dyed, leaving dots that form flowers, waves and borders.",feel:"soft and light; worn for weddings and festivals.",d:{body:"#c2185b",border:"#d9a20b",zari:"thread",motif:"bandhani",edge:"plain",pallu:"rain",fabric:"silkcotton"}}
+};
+const WK=Object.keys(WEAVES);
+const PRICE={weave:{kanjeevaram:14000,banarasi:16000,chanderi:3000,paithani:18000,patola:26000,bandhani:2500},zari:{gold:9000,silver:6000,copper:4500,thread:0},motif:{buti:1200,mango:2500,checks:1500,jaal:4000,ikat:3000,bandhani:2000},pallu:{grand:5000,bands:2000,rain:2500}};
+const lab=(list,v)=>(list.find(x=>x[0]===v)||[,v])[1];
+
+/* ---------- state ---------- */
+let S={weave:"kanjeevaram",...WEAVES.kanjeevaram.d,name:"",picks:0,ordered:false};
+try{const o=JSON.parse(sessionStorage.getItem("taana")||"{}");if(o&&WEAVES[o.weave]&&FAB[o.fabric]&&ZARI[o.zari])Object.assign(S,o)}catch(e){}
+const save=()=>{try{sessionStorage.setItem("taana",JSON.stringify(S))}catch(e){}};
+const design=()=>({body:S.body,border:S.border,zari:S.zari,motif:S.motif,edge:S.edge,pallu:S.pallu,fabric:S.fabric});
+const dkey=()=>Object.values(design()).join("|");
+
+/* ---------- the saree painter: one canvas for colour, one for zari (metal) ---------- */
+const TW=2048,TH=512,PS=.8,BH=66;
+function paint(d,c,m){
+  const metal=d.zari!=="thread",zc=metal?ZARI[d.zari][0]:mix(d.border,"#f5ecdc",.6),PI2=Math.PI*2;
+  const MB=`rgb(0,${Math.round(FAB[d.fabric].rough*255)},0)`,MZ="rgb(0,64,255)";
+  const ink=(col,z,fn)=>{c.fillStyle=c.strokeStyle=col;fn(c);m.fillStyle=m.strokeStyle=z&&metal?MZ:MB;fn(m)};
+  const X1=TW*PS,Y0=BH,Y1=TH-BH;
+  const grid=(sx,sy,fn)=>{for(let j=0,y=Y0+sy/2;y<Y1+sy/2;y+=sy,j++)for(let x=j%2?sx:sx/2;x<X1+sx;x+=sx)fn(x,y,j)};
+  const dot=(k,x,y,r)=>{k.beginPath();k.arc(x,y,r,0,PI2);k.fill()};
+  const buti=(k,x,y,s)=>{for(let a=0;a<4;a++){k.beginPath();k.ellipse(x+Math.cos(a*Math.PI/2)*s*.5,y+Math.sin(a*Math.PI/2)*s*.5,s*.42,s*.2,a*Math.PI/2,0,PI2);k.fill()}dot(k,x,y,s*.2)};
+  const mango=(k,x,y,s,r)=>{k.save();k.translate(x,y);k.rotate(r);k.beginPath();k.moveTo(0,s);k.bezierCurveTo(-s*.95,s*.75,-s*.85,-s*.55,0,-s*.62);k.bezierCurveTo(s*.42,-s*.72,s*.5,-s*1.15,s*.12,-s*1.32);k.bezierCurveTo(s*.95,-s*1.05,s*.95,s*.55,0,s);k.fill();k.restore()};
+  const clip=(x,y,w,h)=>{for(const k of[c,m]){k.save();k.beginPath();k.rect(x,y,w,h);k.clip()}},unclip=()=>{c.restore();m.restore()};
+  c.clearRect(0,0,TW,TH);c.fillStyle=d.body;c.fillRect(0,0,TW,TH);m.fillStyle=MB;m.fillRect(0,0,TW,TH);
+  c.globalAlpha=.07;for(let y=0;y<TH;y+=2){c.fillStyle=y%4?"#000":"#fff";c.fillRect(0,y,TW,1)}
+  c.globalAlpha=.04;for(let x=0;x<TW;x+=3){c.fillStyle=x%6?"#000":"#fff";c.fillRect(x,0,1,TH)}c.globalAlpha=1;
+  clip(0,Y0,X1,Y1-Y0);
+  ({buti:()=>ink(zc,1,k=>grid(70,64,(x,y)=>buti(k,x,y,9))),
+    mango:()=>{ink(zc,1,k=>grid(84,80,(x,y,j)=>mango(k,x,y+8,15,j%2?.5:-.35)));ink(d.body,0,k=>grid(84,80,(x,y,j)=>mango(k,x,y+8,7,j%2?.5:-.35)))},
+    checks:()=>{ink(zc,1,k=>{for(let x=0;x<X1;x+=52)k.fillRect(x,Y0,3,Y1-Y0);for(let y=Y0;y<Y1;y+=52)k.fillRect(0,y,X1,3)});ink(d.border,0,k=>{for(let x=26;x<X1;x+=52)k.fillRect(x,Y0,2,Y1-Y0);for(let y=Y0+26;y<Y1;y+=52)k.fillRect(0,y,X1,2)});ink(zc,1,k=>{for(let x=13;x<X1;x+=52)for(let y=Y0+13;y<Y1;y+=52)dot(k,x,y,3)})},
+    jaal:()=>{const w=96,h=124;ink(zc,1,k=>{k.lineWidth=3;for(let xc=0;xc<X1+w;xc+=w)for(const sg of[1,-1]){k.beginPath();for(let y=Y0-h;y<=Y1+h;y+=4){const x=xc+sg*w/2*Math.sin(PI2*y/h);y===Y0-h?k.moveTo(x,y):k.lineTo(x,y)}k.stroke()}for(let xc=0;xc<X1+w;xc+=w)for(let y=Y0-h+h/4;y<Y1+h;y+=h/2)buti(k,xc,y,12)})},
+    ikat:()=>[["#f5ecdc",6],[d.border,4],[d.body,2]].forEach(([col,n])=>ink(col,0,k=>{const r=rng(7);grid(120,100,(x,y)=>{for(let s=-n;s<=n;s++){const hw=(n-Math.abs(s))*9+4,j=(r()-.5)*9;k.fillRect(x-hw+j,y+s*7-3,hw*2,6)}})})),
+    bandhani:()=>{ink("#f5ecdc",0,k=>grid(64,56,(x,y)=>{for(let a=0;a<8;a++)dot(k,x+Math.cos(a*Math.PI/4)*11,y+Math.sin(a*Math.PI/4)*11,2.6);dot(k,x,y,3)}));ink(mix(d.border,"#f5ecdc",.25),0,k=>grid(64,56,(x,y)=>dot(k,x+32,y+28,2.2)))}
+  })[d.motif]();
+  unclip();
+  clip(X1,0,TW-X1,TH);
+  ({grand:()=>{const at=fn=>{for(let x=X1+130,j=0;x<TW-30;x+=150,j++)for(let y=Y0+50;y<Y1;y+=90)fn(x,y+16,j%2?.45:-.45)};
+      ink(d.border,0,k=>k.fillRect(X1,0,TW,TH));ink(zc,1,k=>{for(let x=X1+56;x<TW;x+=150){k.fillRect(x,0,6,TH);k.fillRect(x+12,0,2,TH)}at((x,y,r)=>mango(k,x,y,24,r))});
+      ink(d.border,0,k=>at((x,y,r)=>mango(k,x,y,11,r)));ink(zc,1,k=>at((x,y)=>dot(k,x,y+2,3.5)))},
+    bands:()=>{let x=X1,i=0;while(x<TW){const w=i%2?18:46;ink(i%2?d.border:d.body,0,k=>k.fillRect(x,0,w,TH));ink(zc,1,k=>k.fillRect(x,0,2,TH));x+=w;i++}ink(zc,1,k=>{for(let x=X1+23;x<TW;x+=64)for(let y=Y0+24;y<Y1;y+=40)buti(k,x,y,6)})},
+    rain:()=>{ink(mix(d.body,"#000000",.35),0,k=>k.fillRect(X1,0,TW,TH));ink(zc,1,k=>{const r=rng(3);for(let i=0;i<460;i++)dot(k,X1+18+r()*(TW-X1-46),Y0+6+r()*(Y1-Y0-12),1.6+r()*3)})}
+  })[d.pallu]();
+  unclip();
+  ink(zc,1,k=>{k.fillRect(X1,0,22,TH);k.fillRect(X1+28,0,4,TH);k.fillRect(X1-10,0,3,TH)});
+  const band=(y,top)=>{const inner=top?y+BH:y,sg=top?1:-1,cy=y+BH/2;
+    ink(d.border,0,k=>k.fillRect(0,y,TW,BH));ink(zc,1,k=>{k.fillRect(0,top?y+BH-9:y+5,TW,4);k.fillRect(0,top?y+7:y+BH-10,TW,3)});
+    ({temple:()=>{const tri=k=>{k.beginPath();for(let x=0;x<TW;x+=40){k.moveTo(x,inner);k.lineTo(x+20,inner+sg*30);k.lineTo(x+40,inner)}};ink(d.border,0,k=>{tri(k);k.fill()});ink(zc,1,k=>{k.lineWidth=2.5;tri(k);k.stroke();for(let x=20;x<TW;x+=40)dot(k,x,cy,5)})},
+      wave:()=>ink(zc,1,k=>{k.lineWidth=3;k.beginPath();for(let x=0;x<=TW;x+=4){const yy=cy+Math.sin(x/22)*9;x?k.lineTo(x,yy):k.moveTo(x,yy)}k.stroke();for(let n=0,x=34.6;x<TW;x+=69.1,n++){k.beginPath();k.ellipse(x,cy+(n%2?-1:1)*9,8,3.6,(n%2?-1:1)*.5,0,PI2);k.fill()}}),
+      beads:()=>{ink(zc,1,k=>{for(let x=8;x<TW;x+=17)dot(k,x,cy,5.5)});ink(d.border,0,k=>{for(let x=8;x<TW;x+=17)dot(k,x,cy,1.8)})},
+      plain:()=>ink(zc,1,k=>{k.fillRect(0,cy-10,TW,7);k.fillRect(0,cy-1,TW,2);k.fillRect(0,cy+5,TW,4)})
+    })[d.edge]()};
+  band(0,true);band(TH-BH,false);
+  c.clearRect(TW-24,0,24,TH);
+  ink(d.border,0,k=>{for(let y=1;y<TH;y+=6)k.fillRect(TW-24,y,24,3)});
+  ink(zc,1,k=>{for(let y=0;y<TH;y+=30)k.fillRect(TW-24,y,7,12)});
+}
+function makeTex(w){const c=document.createElement("canvas"),m=document.createElement("canvas");c.width=m.width=w;c.height=m.height=w/4;return{c,m,cx:c.getContext("2d"),mx:m.getContext("2d")}}
+function paintTex(t,d){const k=t.c.width/TW;t.cx.setTransform(k,0,0,k,0,0);t.mx.setTransform(k,0,0,k,0,0);paint(d,t.cx,t.mx)}
+const MT=makeTex(LOWP?1024:2048);
+
+/* ---------- pointer ---------- */
+const PT={x:0,y:0,sx:0,sy:0,px:innerWidth/2,py:innerHeight/2,acc:0,speed:0,down:null,moved:false};
+const A={i:Math.max(0,WK.indexOf(S.weave)),hover:-1};
+let vw=innerWidth,vh=innerHeight,SU=innerHeight,G=null;
+const VIS={};
+
+/* ---------- the 3D world ---------- */
+function initGL(){
+  if(!window.THREE)return null;
+  let R;try{R=new THREE.WebGLRenderer({canvas:$("#gl"),antialias:true,powerPreference:"high-performance"})}catch(e){return null}
+  R.setPixelRatio(Math.min(devicePixelRatio||1,LOWP?1.5:2));
+  R.outputEncoding=THREE.sRGBEncoding;R.toneMapping=THREE.ACESFilmicToneMapping;R.toneMappingExposure=1.1;
+  const V=(x,y,z)=>new THREE.Vector3(x,y,z),lc=h=>new THREE.Color(h).convertSRGBToLinear(),PI=Math.PI;
+  const scene=new THREE.Scene();scene.background=new THREE.Color("#0b2e2b");scene.fog=new THREE.Fog(lc("#0b2e2b"),8,30);
+  const cam=new THREE.PerspectiveCamera(40,vw/vh,.05,170);
+
+  { // a warm studio for the zari to reflect
+    const es=new THREE.Scene(),g=new THREE.SphereGeometry(20,32,16),pa=g.attributes.position,col=[],up=lc("#fff0d6").multiplyScalar(1.8),mid=lc("#2f7a72"),dn=lc("#04100f"),cc=new THREE.Color();
+    for(let i=0;i<pa.count;i++){const y=pa.getY(i)/20;y>0?cc.copy(mid).lerp(up,y):cc.copy(mid).lerp(dn,-y);col.push(cc.r,cc.g,cc.b)}
+    g.setAttribute("color",new THREE.Float32BufferAttribute(col,3));
+    es.add(new THREE.Mesh(g,new THREE.MeshBasicMaterial({vertexColors:true,side:THREE.BackSide})));
+    [["#fff3dd",-8,9,7,10,5,3],["#ff6fa2",10,2,-8,5,6,1.6],["#ffd27a",0,-3,12,9,2,1.4]].forEach(([h,x,y,z,w,hh,s])=>{const p=new THREE.Mesh(new THREE.PlaneGeometry(w,hh),new THREE.MeshBasicMaterial({color:lc(h).multiplyScalar(s),side:THREE.DoubleSide}));p.position.set(x,y,z);p.lookAt(0,0,0);es.add(p)});
+    const pm=new THREE.PMREMGenerator(R);scene.environment=pm.fromScene(es,.04).texture;pm.dispose();
+  }
+  scene.add(new THREE.HemisphereLight(0xfff1dc,0x0a2826,.5));
+  const key=new THREE.DirectionalLight(0xffe7c4,2.1);key.position.set(-4,6,5);scene.add(key);
+  const rim=new THREE.DirectionalLight(0xff5b9a,1.2);rim.position.set(5,2,-6);scene.add(rim);
+  const lamp=new THREE.PointLight(0xffd79a,0,5,2);scene.add(lamp);
+
+  const aniso=Math.min(8,R.capabilities.getMaxAnisotropy());
+  const tx=t=>{t.map=new THREE.CanvasTexture(t.c);t.map.encoding=THREE.sRGBEncoding;t.map.anisotropy=aniso;t.mr=new THREE.CanvasTexture(t.m);return t};
+  const silk=(t,f)=>new THREE.MeshStandardMaterial({map:t.map,metalnessMap:t.mr,roughnessMap:t.mr,metalness:1,roughness:1,side:THREE.DoubleSide,alphaTest:.4,transparent:f.op<1,opacity:f.op});
+  tx(MT);const MAT=silk(MT,FAB[S.fabric]);
+  const ZM=new THREE.MeshStandardMaterial({metalness:1,roughness:.3});
+  const GOLD=new THREE.MeshStandardMaterial({color:lc("#d9a441"),metalness:1,roughness:.25});
+  const WOOD=new THREE.MeshStandardMaterial({color:lc("#7a4a26"),roughness:.55});
+  const PRE={};WK.forEach(k=>{PRE[k]=tx(makeTex(LOWP?512:1024));paintTex(PRE[k],WEAVES[k].d)});
+  const ray=new THREE.Raycaster(),nd=new THREE.Vector2(),tmp=V(),tmp2=V(),gPlane=new THREE.Plane(),lPlane=new THREE.Plane(V(0,0,1),0);
+  const aim=(px,py)=>{nd.set(px/vw*2-1,-(py/vh)*2+1);ray.setFromCamera(nd,cam)};
+
+  /* spool of zari on a stack of folded sarees */
+  const spool=new THREE.Group();scene.add(spool);
+  spool.add(new THREE.Mesh(new THREE.CylinderGeometry(.26,.26,1.2,32),WOOD));
+  [.63,-.63].forEach(y=>{const f=new THREE.Mesh(new THREE.CylinderGeometry(.5,.5,.07,48),WOOD);f.position.y=y;spool.add(f)});
+  {const pts=[],TU=28,SG=10;for(let l=0;l<6;l++)for(let i=l?1:0;i<=TU*SG;i++){const f=i/(TU*SG),a=f*TU*PI*2,r=.285+l*.022,y=lerp(-.56,.56,l%2?1-f:f);pts.push(V(Math.cos(a)*r,y,Math.sin(a)*r))}
+    spool.add(new THREE.Mesh(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pts),LOWP?1500:2600,.012,4),ZM))}
+  const stack=new THREE.Group();scene.add(stack);
+  ["banarasi","kanjeevaram","paithani"].forEach((k,i)=>{const g=new THREE.BoxGeometry(1.7,.15,1.15),uv=g.attributes.uv;for(let n=0;n<uv.count;n++)uv.setX(n,.12+uv.getX(n)*.3);
+    const b=new THREE.Mesh(g,new THREE.MeshStandardMaterial({map:PRE[k].map,metalnessMap:PRE[k].mr,roughnessMap:PRE[k].mr,metalness:1,roughness:1}));b.position.set((i-1)*.06,-.75-i*.155,i*.05);b.rotation.y=(i-1)*.1;stack.add(b)});
+  const TSEG=600,thread=new THREE.Mesh(new THREE.TubeGeometry(new THREE.CatmullRomCurve3([[.41,.3,.06],[.95,.85,-.5],[.5,1.3,-2.6],[-.7,.95,-5.2],[-.35,.5,-8.2],[0,.22,-11],[0,.04,-13.3],[0,0,-14]].map(a=>V(...a))),TSEG,.011,6),ZM);scene.add(thread);
+
+  /* the loom */
+  const loom=new THREE.Group();scene.add(loom);
+  const NW=LOWP?90:150,FZ=-14,HZ=-17.5,BZ=-24,LW=1.1,wp=new Float32Array(NW*12),wc=new Float32Array(NW*12);
+  for(let i=0;i<NW;i++){const x=lerp(-LW,LW,i/(NW-1));[BZ,HZ,HZ,FZ].forEach((z,k)=>{wp[i*12+k*3]=x;wp[i*12+k*3+2]=z})}
+  const wg=new THREE.BufferGeometry();wg.setAttribute("position",new THREE.BufferAttribute(wp,3));wg.setAttribute("color",new THREE.BufferAttribute(wc,3));
+  loom.add(new THREE.LineSegments(wg,new THREE.LineBasicMaterial({vertexColors:true})));
+  const beam=new THREE.Mesh(new THREE.CylinderGeometry(.13,.13,2.7,24),WOOD);beam.rotation.z=PI/2;beam.position.set(0,-.16,BZ);loom.add(beam);
+  const bar=()=>new THREE.Mesh(new THREE.BoxGeometry(2.7,.05,.05),WOOD);
+  const heddle=[0,1].map(k=>{const g=new THREE.Group(),a=bar(),b=bar();a.position.y=.6;b.position.y=-.6;g.add(a,b);g.position.z=HZ+(k?.18:-.18);loom.add(g);return g});
+  const reed=new THREE.Group();{const rp=[];for(let i=0;i<NW;i+=2){const x=lerp(-LW,LW,i/(NW-1));rp.push(x,-.32,0,x,.32,0)}const rg=new THREE.BufferGeometry();rg.setAttribute("position",new THREE.Float32BufferAttribute(rp,3));
+    reed.add(new THREE.LineSegments(rg,new THREE.LineBasicMaterial({color:lc("#e8c98a"),transparent:true,opacity:.5})));const t1=bar(),t2=bar();t1.position.y=.34;t2.position.y=-.34;reed.add(t1,t2)}loom.add(reed);
+  const shuttle=new THREE.Mesh(new THREE.SphereGeometry(.1,20,12),new THREE.MeshStandardMaterial({color:lc("#b07a45"),roughness:.4}));shuttle.scale.set(3.4,.5,.75);loom.add(shuttle);
+  const cg=new THREE.BufferGeometry(),cp=new Float32Array(12),cu=new Float32Array(8);
+  cg.setAttribute("position",new THREE.BufferAttribute(cp,3));cg.setAttribute("uv",new THREE.BufferAttribute(cu,2));cg.setAttribute("normal",new THREE.Float32BufferAttribute([0,1,0,0,1,0,0,1,0,0,1,0],3));cg.setIndex([0,2,1,1,2,3]);
+  const woven=new THREE.Mesh(cg,MAT);loom.add(woven);let lwNow=-1;
+  function setWoven(L){if(Math.abs(L-lwNow)<.002)return;lwNow=L;cp.set([-LW,0,FZ,LW,0,FZ,-LW,-.06,FZ+L,LW,-.06,FZ+L]);const u1=.04+L/11;cu.set([u1,1,u1,0,.04,1,.04,0]);cg.attributes.position.needsUpdate=cg.attributes.uv.needsUpdate=true;cg.computeBoundingSphere()}
+  function warpCol(){const a=lc(mix(S.body,"#ffffff",.12)),b=lc(S.border);for(let i=0;i<NW;i++){const c=Math.abs(lerp(-1,1,i/(NW-1)))>.74?b:a;for(let k=0;k<4;k++)wc.set([c.r,c.g,c.b],i*12+k*3)}wg.attributes.color.needsUpdate=true}
+
+  /* six yards in the air */
+  const RN=LOWP?140:220,RV=14,RL=11,RWD=2.2,RC=V(0,.4,-42),rpos=new Float32Array((RN+1)*(RV+1)*3),ruv=new Float32Array((RN+1)*(RV+1)*2),ridx=[];
+  for(let j=0;j<=RN;j++)for(let i=0;i<=RV;i++){const k=j*(RV+1)+i;ruv[k*2]=j/RN;ruv[k*2+1]=i/RV;if(j<RN&&i<RV){const c=k+RV+1;ridx.push(k,c,k+1,k+1,c,c+1)}}
+  const rgeo=new THREE.BufferGeometry();rgeo.setAttribute("position",new THREE.BufferAttribute(rpos,3));rgeo.setAttribute("uv",new THREE.BufferAttribute(ruv,2));rgeo.setIndex(ridx);
+  const ribbon=new THREE.Mesh(rgeo,MAT);ribbon.frustumCulled=false;scene.add(ribbon);
+  let gust=0,gs=.5;const ro=[0,0,0];
+  function rib(s,v,t,o){const P2=PI*2,th=.28+.32*Math.sin(P2*.8*s+.5*t),w=(v-.5)*RWD;
+    o[0]=RC.x+(s-.5)*RL;
+    o[1]=RC.y+.35*Math.sin(P2*.9*s+.6*t)+.12*Math.sin(P2*2.2*s-.9*t)+Math.cos(th)*w;
+    o[2]=RC.z+.9*Math.sin(P2*.55*s+.35*t)+.18*Math.sin(P2*1.7*s+.8*t)+gust*Math.exp(-(((s-gs)*7)**2))+Math.sin(th)*w+.05*Math.sin(v*7+s*38-t*2.6);return o}
+  function upRibbon(t){for(let j=0;j<=RN;j++)for(let i=0;i<=RV;i++)rpos.set(rib(j/RN,i/RV,t,ro),(j*(RV+1)+i)*3);rgeo.attributes.position.needsUpdate=true;rgeo.computeVertexNormals()}
+
+  /* the weave atlas: six hanging panels on a ring */
+  const atlas=new THREE.Group(),AC=V(0,.15,-72),AR=3,PW=1.25,PH=2;atlas.position.copy(AC);scene.add(atlas);
+  const ringG=new THREE.Group();atlas.add(ringG);let ringR=0;
+  const panels=WK.map((k,i)=>{const g=new THREE.PlaneGeometry(PW,PH,10,16),uv=g.attributes.uv;for(let n=0;n<uv.count;n++){const u=uv.getX(n),v=uv.getY(n);uv.setXY(n,lerp(.58,1,1-v),1-u)}
+    const mesh=new THREE.Mesh(g,silk(PRE[k],FAB[WEAVES[k].d.fabric]));mesh.userData.i=i;const grp=new THREE.Group(),a=i/WK.length*PI*2;grp.position.set(Math.sin(a)*AR,0,Math.cos(a)*AR);grp.rotation.y=a;grp.add(mesh);
+    const rod=new THREE.Mesh(new THREE.CylinderGeometry(.018,.018,PW+.2,10),GOLD);rod.rotation.z=PI/2;rod.position.y=PH/2+.01;grp.add(rod);ringG.add(grp);
+    return{mesh,grp,a,base:Float32Array.from(g.attributes.position.array)}});
+  const pMeshes=panels.map(p=>p.mesh);
+  function upAtlas(time,dt){const d=(((-panels[A.i].a-ringR+PI)%(PI*2))+PI*2)%(PI*2)-PI;ringR+=d*(1-Math.pow(.03,dt));ringG.rotation.y=ringR;
+    panels.forEach((p,i)=>{const pa=p.mesh.geometry.attributes.position,b=p.base;for(let n=0;n<pa.count;n++){const x=b[n*3],y=b[n*3+1],f=(PH/2-y)/PH;pa.setZ(n,.09*f*Math.sin(y*2.3+time*1.4+i*1.3+x*1.2)+.03*f*f*Math.sin(time*2.1+x*4))}
+      pa.needsUpdate=true;p.mesh.geometry.computeVertexNormals();const sc=i===A.i?1.08:i===A.hover?1.04:1;p.grp.scale.setScalar(lerp(p.grp.scale.x,sc,.12))})}
+
+  /* the studio: a real cloth you can pull */
+  const studio=new THREE.Group(),SC=V(0,0,-100);studio.position.copy(SC);scene.add(studio);
+  const CX=LOWP?20:28,CY=LOWP?30:40,CW=1.5,CH=2.5,TOP=1.3,N=CX*CY,P=new Float32Array(N*3),O=new Float32Array(N*3),RS=new Float32Array(N*3),pin=new Uint8Array(N),ITER=LOWP?6:9;
+  const dxr=CW/(CX-1),dyr=CH/(CY-1),dgr=Math.hypot(dxr,dyr);
+  for(let j=0;j<CY;j++)for(let i=0;i<CX;i++){const k=j*CX+i;RS[k*3]=(i/(CX-1)-.5)*CW;RS[k*3+1]=TOP-j*dyr;RS[k*3+2]=.06*Math.sin(i/(CX-1)*PI*5);pin[k]=j===0?1:0}
+  P.set(RS);O.set(RS);
+  const con=[],len=[];for(let j=0;j<CY;j++)for(let i=0;i<CX;i++){const k=j*CX+i;if(i<CX-1){con.push(k,k+1);len.push(dxr)}if(j<CY-1){con.push(k,k+CX);len.push(dyr)}if(i<CX-1&&j<CY-1){con.push(k,k+CX+1,k+1,k+CX);len.push(dgr,dgr)}}
+  const CI=Int32Array.from(con),CL=Float32Array.from(len);
+  const clg=new THREE.BufferGeometry(),cuv=new Float32Array(N*2),cix=[];
+  for(let j=0;j<CY;j++)for(let i=0;i<CX;i++){const k=j*CX+i;cuv[k*2]=.6+.4*j/(CY-1);cuv[k*2+1]=1-i/(CX-1);if(i<CX-1&&j<CY-1){const c=k+CX;cix.push(k,c,k+1,k+1,c,c+1)}}
+  clg.setAttribute("position",new THREE.BufferAttribute(P,3));clg.setAttribute("uv",new THREE.BufferAttribute(cuv,2));clg.setIndex(cix);clg.boundingSphere=new THREE.Sphere(V(0,0,0),4);
+  const cloth=new THREE.Mesh(clg,MAT);cloth.frustumCulled=false;studio.add(cloth);
+  const rod=new THREE.Mesh(new THREE.CylinderGeometry(.025,.025,CW+.4,16),GOLD);rod.rotation.z=PI/2;rod.position.y=TOP+.02;studio.add(rod);
+  [-1,1].forEach(s=>{const b=new THREE.Mesh(new THREE.SphereGeometry(.05,16,12),GOLD);b.position.set(s*(CW/2+.2),TOP+.02,0);studio.add(b)});
+  const CU=V(0,-1.58,.05),CR=V(.95,.42,.72);
+  const cushion=new THREE.Mesh(new THREE.SphereGeometry(1,48,24),new THREE.MeshStandardMaterial({color:lc("#3a0d22"),roughness:.85}));cushion.position.copy(CU);cushion.scale.copy(CR);studio.add(cushion);
+  let grab=-1,dropped=false,rehang=0,windOn=false,acc=0;const gT=V(),held=k=>pin[k]&&(!dropped||k%CX<CX*.3);
+  function sim(dt,time){const f=FAB[S.fabric],g=-9.8*f.g*dt*dt,free=k=>!held(k)&&k!==grab;
+    if(rehang>0){rehang=Math.max(0,rehang-dt);const q=1-Math.pow(.0004,dt);for(let i=0;i<N*3;i++){P[i]=lerp(P[i],RS[i],q);O[i]=P[i]}if(!rehang)dropped=false;return}
+    for(let k=0;k<N;k++){if(!free(k))continue;const i3=k*3;for(let a=0;a<3;a++){const p=P[i3+a],v=(p-O[i3+a])*.985;O[i3+a]=p;P[i3+a]=p+v}P[i3+1]+=g;
+      if(windOn){const y=P[i3+1],x=P[i3];P[i3+2]+=(.55+.45*Math.sin(time*1.3+y*1.7+x*2))*.0016*f.w;P[i3]+=Math.sin(time*.7+y)*.0004*f.w}}
+    for(let it=0;it<ITER;it++){for(let c=0;c<CL.length;c++){const a=CI[c*2],b=CI[c*2+1],wa=free(a)?1:0,wb=free(b)?1:0;if(!(wa+wb))continue;const a3=a*3,b3=b*3,dx=P[b3]-P[a3],dy=P[b3+1]-P[a3+1],dz=P[b3+2]-P[a3+2],d=Math.sqrt(dx*dx+dy*dy+dz*dz)||1e-6,q=(d-CL[c])/(d*(wa+wb));
+        P[a3]+=dx*q*wa;P[a3+1]+=dy*q*wa;P[a3+2]+=dz*q*wa;P[b3]-=dx*q*wb;P[b3+1]-=dy*q*wb;P[b3+2]-=dz*q*wb}
+      if(grab>=0){P[grab*3]=gT.x;P[grab*3+1]=gT.y;P[grab*3+2]=gT.z}}
+    for(let k=0;k<N;k++){const i3=k*3,x=(P[i3]-CU.x)/CR.x,y=(P[i3+1]-CU.y)/CR.y,z=(P[i3+2]-CU.z)/CR.z,r=Math.sqrt(x*x+y*y+z*z);
+      if(r<1.03){const s=1.03/r;P[i3]=CU.x+x*s*CR.x;P[i3+1]=CU.y+y*s*CR.y;P[i3+2]=CU.z+z*s*CR.z;for(let a=0;a<3;a++)O[i3+a]=lerp(O[i3+a],P[i3+a],.6)}
+      if(P[i3+1]<-1.98){P[i3+1]=O[i3+1]=-1.98;O[i3]=lerp(O[i3],P[i3],.6);O[i3+2]=lerp(O[i3+2],P[i3+2],.6)}}}
+  function stepCloth(dt,time){acc=Math.min(acc+dt,1/20);let n=0;while(acc>=1/60&&n<3){sim(1/60,time);acc-=1/60;n++}clg.attributes.position.needsUpdate=true;clg.computeVertexNormals()}
+
+  /* zari dust everywhere, and a low gold sun at the end */
+  const DN=LOWP?1400:3000,dp=new Float32Array(DN*3),ds=new Float32Array(DN);{const r=rng(11);for(let i=0;i<DN;i++){dp[i*3]=(r()-.5)*22;dp[i*3+1]=-4+r()*17;dp[i*3+2]=8-r()*126;ds[i]=r()}}
+  const dgeo=new THREE.BufferGeometry();dgeo.setAttribute("position",new THREE.BufferAttribute(dp,3));dgeo.setAttribute("aS",new THREE.BufferAttribute(ds,1));
+  const dmat=new THREE.ShaderMaterial({uniforms:{uT:{value:0},uPx:{value:R.getPixelRatio()*3.4}},transparent:true,depthWrite:false,blending:THREE.AdditiveBlending,
+    vertexShader:"uniform float uT;uniform float uPx;attribute float aS;varying float vA;void main(){vec3 p=position;p.x+=sin(uT*.3+aS*6.)*.25;p.y+=sin(uT*.22+aS*9.)*.3;p.z+=cos(uT*.25+aS*4.)*.25;vec4 mv=modelViewMatrix*vec4(p,1.);gl_Position=projectionMatrix*mv;gl_PointSize=min(uPx*(.5+aS)*(6./-mv.z),28.);vA=(.35+.65*abs(sin(uT*(.8+aS)+aS*20.)))*smoothstep(.3,1.6,-mv.z);}",
+    fragmentShader:"varying float vA;void main(){float d=length(gl_PointCoord-.5);gl_FragColor=vec4(1.,.78,.4,smoothstep(.5,0.,d)*vA*.85);}"});
+  const dust=new THREE.Points(dgeo,dmat);dust.frustumCulled=false;scene.add(dust);
+  const sc2=document.createElement("canvas");sc2.width=sc2.height=256;{const x=sc2.getContext("2d"),gr=x.createRadialGradient(128,128,0,128,128,128);gr.addColorStop(0,"rgba(255,228,165,1)");gr.addColorStop(.22,"rgba(240,182,80,.9)");gr.addColorStop(.5,"rgba(194,24,91,.22)");gr.addColorStop(1,"rgba(194,24,91,0)");x.fillStyle=gr;x.fillRect(0,0,256,256)}
+  const sunT=new THREE.CanvasTexture(sc2);sunT.encoding=THREE.sRGBEncoding;const sun=new THREE.Sprite(new THREE.SpriteMaterial({map:sunT,blending:THREE.AdditiveBlending,depthWrite:false,fog:false,transparent:true,toneMapped:false}));sun.position.set(0,11,-116);sun.scale.set(11,11,1);scene.add(sun);
+
+  /* camera: one pose per chapter, curved flights between */
+  const POSE={thread:[V(.6,.3,4.7),V(0,-.25,0)],loom:[V(0,2.05,-10.1),V(0,-.35,-16.3)],yards:[V(-2.4,1.4,-31.2),V(.6,.25,-42)],pallu:[V(6.7,.75,-38.6),V(4.8,.2,-42)],atlas:[V(0,.6,-64.6),V(0,.2,-71)],studio:[V(0,.1,-94),V(0,-.32,-100)],trunk:[V(-1.1,.15,-94.2),V(-.25,-.35,-100)],footer:[V(0,5.2,-93),V(0,8.6,-104)]};
+  const KM={thread:1.35,loom:1.2,yards:1.45,pallu:1.3,atlas:1.6,studio:1.75,trunk:1.5,footer:1};
+  const MID={spin:[[V(1.1,1.35,-1.2),V(-.4,.8,-5.5)],[V(.2,1.05,-6.8),V(0,.2,-12)]],weave:[[V(0,.42,-15.2),V(0,.25,-22)],[V(-.4,.8,-25.5),V(.2,.3,-38)]],glide:[[V(2.4,1,-37.6),V(4.9,.3,-42)]],turn:[[V(4.2,1.7,-53),V(0,.3,-68)]],lift:[[V(0,.7,-80),V(0,0,-97)]],home:[[V(0,2.4,-94),V(0,3.8,-101)]]};
+  const KP={},CV={};
+  function keys(){const sm=small();for(const n in POSE){const[p,l]=POSE[n];KP[n]=[l.clone().add(p.clone().sub(l).multiplyScalar(sm?KM[n]:1)),l.clone()]}
+    for(const n in M){const i=ORDER.indexOf(M[n]),a=KP[ORDER[i-1].name],b=KP[ORDER[i+1].name],md=MID[n]||[];CV[n]=[0,1].map(q=>new THREE.CatmullRomCurve3([a[q],...md.map(w=>w[q]),b[q]]))}}
+  const cpos=V(),clook=V();
+  function camAt(t,time){const s=segAt(t);if(s.kind==="hold"){cpos.copy(KP[s.name][0]);clook.copy(KP[s.name][1])}else{const c=CV[s.name],p=eio((t-s.a)/s.len);c[0].getPoint(p,cpos);c[1].getPoint(p,clook)}
+    if(!RM){cpos.x+=Math.sin(time*.27)*.05;cpos.y+=Math.sin(time*.21)*.04}
+    cam.position.copy(cpos);cam.lookAt(clook);if(!RM){cam.translateX(PT.sx*.14);cam.translateY(PT.sy*.09)}cam.updateMatrixWorld()}
+  function offAt(t){const s=segAt(t);if(s.kind==="hold")return[s.ox,s.oy];const i=ORDER.indexOf(s),a=ORDER[i-1],b=ORDER[i+1],p=eio((t-s.a)/s.len);return[lerp(a.ox,b.ox,p),lerp(a.oy,b.oy,p)]}
+
+  /* labels pinned to 3D points */
+  const TG=$$(".tg").map(el=>({el,k:el.dataset.t,o:-1}));
+  const TH3={warp:"loom",shed:"loom",shuttle:"loom",cloth:"loom",body:"yards",border:"yards",pallu:"yards"};
+  let TT=0;
+  const TP={warp:()=>tmp.set(.7,.02,-21),shed:()=>tmp.set(0,.22,-17.5),shuttle:()=>tmp.copy(shuttle.position).setY(.13),cloth:()=>tmp.set(-.55,0,FZ+lwNow*.55),body:()=>tmp.fromArray(rib(.3,.5,TT,ro)),border:()=>tmp.fromArray(rib(.52,.98,TT,ro)),pallu:()=>tmp.fromArray(rib(.9,.5,TT,ro))};
+  function upTags(){for(const g of TG){const o=VIS[TH3[g.k]]||0;if(o<.01){if(g.o){g.el.style.opacity=0;g.o=0}continue}TP[g.k]().project(cam);if(tmp.z>1||Math.abs(tmp.x)>1.1){g.el.style.opacity=0;g.o=0;continue}
+    g.el.style.transform=`translate(${((tmp.x+1)/2*vw).toFixed(1)}px,${((1-tmp.y)/2*vh).toFixed(1)}px)`;if(g.o!==o){g.el.style.opacity=o;g.o=o}}}
+
+  let spoolV=0,tBoost=0,pick=0,pp=0,fast=0,beat=0;
+  const LAMPS=[["pallu",-41.1,3.4],["atlas",AC.z+AR+.5,1.8],["studio",SC.z+.7,1.5],["trunk",SC.z+.7,1.2]];
+  function update(t,dt,time){
+    TT=time;const sm=small(),[ox,oy]=offAt(t);cam.setViewOffset(vw,vh,sm?0:ox*vw,sm?oy*vh:0,vw,vh);camAt(t,time);
+    const vS=t<T.loom.a+.05,vL=t>M.spin.a&&t<M.weave.b,vR=t>M.weave.a+M.weave.len*.3&&t<M.turn.b,vA=t>M.turn.a&&t<M.lift.b,vC=t>M.lift.a;
+    spool.visible=stack.visible=thread.visible=vS;loom.visible=vL;ribbon.visible=vR;atlas.visible=vA;studio.visible=vC;sun.visible=t>M.home.a-.2;
+    if(vS){spoolV*=Math.pow(.3,dt);tBoost*=Math.pow(.6,dt);spool.rotation.y+=(.25+spoolV)*dt;spool.rotation.x=PT.sy*.06;
+      const r=t<T.thread.b?.2+.03*Math.sin(time*.8)+tBoost:Math.max(lerp(.23,1,eio(ramp(t,M.spin.a,M.spin.b))),.2+tBoost);thread.geometry.setDrawRange(0,Math.floor(clamp(r)*TSEG)*36)}
+    if(vL){if((VIS.loom||0)>.5){pp+=dt*(fast>0?2.6:.8);if(pp>=1){pp-=1;pick++;S.picks++;fast=Math.max(0,fast-1);beat=1;onPick()}}
+      beat=Math.max(0,beat-dt*2.2);const q=clamp(pp*1.15),h=.17*Math.sin(PI*q),sg=pick%2?1:-1;
+      for(let i=0;i<NW;i++){const y=(i%2?1:-1)*sg*h;wp[i*12+4]=y;wp[i*12+7]=y}wg.attributes.position.needsUpdate=true;
+      heddle[0].position.y=sg*h;heddle[1].position.y=-sg*h;
+      shuttle.position.set((pick%2?-1:1)*lerp(-1.75,1.75,eio(q)),0,-15.7);
+      reed.position.z=lerp(-16.6,FZ-.06,beat>0?Math.sin(PI*(1-beat)):0);
+      setWoven(Math.min(3.4,.5+S.picks*.01))}
+    if(vR){const pv=(VIS.pallu||0)>.5;gs=lerp(gs,pv?.74+.26*(PT.x+1)/2:(PT.x+1)/2,.08);gust=lerp(gust,Math.min(.9,PT.speed*.03),.05);upRibbon(time)}
+    if(vA)upAtlas(time,dt);
+    if(vC)stepCloth(dt,time);
+    lamp.intensity=0;let lo=0;for(const[n,z,k]of LAMPS){const o=VIS[n]||0;if(o>lo){lo=o;aim(PT.px,PT.py);lPlane.constant=-z;if(ray.ray.intersectPlane(lPlane,tmp2))lamp.position.copy(tmp2).setZ(z+.35);lamp.intensity=k*o}}
+    dmat.uniforms.uT.value=time;sun.material.opacity=ramp(t,M.home.a,M.home.b);
+    upTags();R.render(scene,cam)}
+
+  function resize(){R.setSize(vw,vh,false);cam.aspect=vw/vh;keys()}
+  function retex(){MT.map.needsUpdate=MT.mr.needsUpdate=true;const f=FAB[S.fabric];if(MAT.transparent!==f.op<1){MAT.transparent=f.op<1;MAT.needsUpdate=true}MAT.opacity=f.op;
+    if(S.zari==="thread"){ZM.color.copy(lc(S.border));ZM.metalness=0;ZM.roughness=.6}else{ZM.color.copy(lc(ZARI[S.zari][0]));ZM.metalness=1;ZM.roughness=.3}warpCol()}
+  function grabAt(px,py){aim(px,py);const h=ray.intersectObject(cloth)[0];if(!h)return false;let best=-1,bd=1e9;
+    for(const k of[h.face.a,h.face.b,h.face.c]){if(held(k))continue;tmp.fromArray(P,k*3).add(SC);const d=tmp.distanceToSquared(h.point);if(d<bd){bd=d;best=k}}
+    if(best<0)return false;grab=best;cam.getWorldDirection(tmp).negate();gPlane.setFromNormalAndCoplanarPoint(tmp,h.point);gT.fromArray(P,best*3);return true}
+  function dragTo(px,py){if(grab<0)return;aim(px,py);if(ray.ray.intersectPlane(gPlane,tmp2))gT.copy(tmp2).sub(SC)}
+  function hits(px,py,h){aim(px,py);if(h==="atlas"){const r=ray.intersectObjects(pMeshes)[0];A.hover=r?r.object.userData.i:-1;return r?{panel:r.object.userData.i}:null}
+    if(h==="studio"||h==="trunk")return ray.intersectObject(cloth).length?{cloth:1}:null;
+    if(h==="thread")return ray.intersectObject(spool,true).length||ray.intersectObject(stack,true).length?{spool:1}:null;return null}
+  keys();warpCol();
+  return{update,resize,retex,grabAt,dragTo,hits,release:()=>{grab=-1},get grabbing(){return grab>=0},
+    spin:()=>{spoolV+=6;tBoost=Math.min(.35,tBoost+.12)},throwShuttle:()=>{fast+=3},wind:v=>{windOn=v},
+    drop:()=>{if(rehang)return dropped;if(dropped){rehang=.9;return false}dropped=true;grab=-1;return true}};
+}
+
+/* ---------- UI ---------- */
+const scs={};$$(".sc").forEach(s=>scs[s.dataset.s]=s);
+const scrim=$("#scrim");
+function setVis(e,o){if(e._o!==o){e._o=o;e.style.opacity=o;e.style.visibility=o>.001?"visible":"hidden"}}
+function toast(m){const t=$("#toast");t.textContent=m;t.classList.add("on");clearTimeout(toast.t);toast.t=setTimeout(()=>t.classList.remove("on"),3400)}
+function chips(sel,list,fn){const w=$(sel);w.innerHTML=list.map(([v,l])=>`<button class="chip" data-v="${v}">${l}</button>`).join("");w.addEventListener("click",e=>{const b=e.target.closest("[data-v]");if(b){fn(b.dataset.v);S.ordered=false;bind()}})}
+function swatches(sel,key){const w=$(sel);w.innerHTML=COL.map(([h,n])=>`<button class="swt" data-v="${h}" style="--c:${h}" title="${n}" aria-label="${n}"></button>`).join("");w.addEventListener("click",e=>{const b=e.target.closest("[data-v]");if(b){S[key]=b.dataset.v;S.ordered=false;bind()}})}
+const applyWeave=k=>{S.weave=k;Object.assign(S,WEAVES[k].d)};
+function buildUI(){
+  const rail=$("#rail");HOLDS.forEach(h=>{const b=document.createElement("button");b.dataset.go=h.name;b.innerHTML=`<span>${h.ch}</span><i></i>`;b.setAttribute("aria-label",h.ch);rail.appendChild(b)});
+  chips("#cWeave",WK.map(k=>[k,WEAVES[k].name]),applyWeave);
+  swatches("#cBody","body");swatches("#cBorder","border");
+  chips("#cZari",[["gold","Gold"],["silver","Silver"],["copper","Copper"],["thread","No zari"]],v=>S.zari=v);
+  chips("#cMotif",MOTIF,v=>S.motif=v);chips("#cEdge",EDGE,v=>S.edge=v);chips("#cPallu",PALLU,v=>S.pallu=v);
+  chips("#cFabric",Object.entries(FAB).map(([k,f])=>[k,f.n]),v=>S.fabric=v);
+  $("#aChips").innerHTML=WK.map((k,i)=>`<button class="chip" data-i="${i}">${WEAVES[k].name}</button>`).join("");
+  $("#aChips").addEventListener("click",e=>{const b=e.target.closest("[data-i]");if(b){A.i=+b.dataset.i;aBind()}});
+}
+const hash=s=>{let h=7;for(const ch of s)h=(h*31+ch.charCodeAt(0))>>>0;return h.toString(36).toUpperCase().slice(0,5)};
+const nm=h=>(COL.find(c=>c[0]===h)||[,"Custom"])[1];
+function prices(){const fab=FAB[S.fabric].p,weave=PRICE.weave[S.weave],zari=PRICE.zari[S.zari],work=PRICE.motif[S.motif]+PRICE.pallu[S.pallu];return{fab,weave,zari,work,total:fab+weave+zari+work}}
+let lastKey="";
+function bind(){
+  const pr=prices(),key=dkey();
+  const v={weaveName:WEAVES[S.weave].name,bodyName:nm(S.body),borderName:nm(S.border),zariName:ZARI[S.zari][1],motifs:`${lab(MOTIF,S.motif)} body, ${lab(EDGE,S.edge).toLowerCase()} border`,palluName:lab(PALLU,S.pallu),fabName:FAB[S.fabric].n,
+    price:inr(pr.total),pFab:inr(pr.fab),pWeave:inr(pr.weave),pZari:pr.zari?inr(pr.zari):"—",pWork:inr(pr.work),ref:"TA-"+hash(key),trunkHead:S.ordered?"It's on the loom.":"Ready for the loom.",picks:S.picks.toLocaleString("en-IN")};
+  $$("[data-b]").forEach(e=>{const k=e.dataset.b;if(k in v&&e.textContent!==v[k])e.textContent=v[k]});
+  const on=(sel,val)=>$$(sel+" [data-v]").forEach(b=>{const x=b.dataset.v===val;b.classList.toggle("on",x);b.setAttribute("aria-pressed",x)});
+  on("#cWeave",S.weave);on("#cBody",S.body);on("#cBorder",S.border);on("#cZari",S.zari);on("#cMotif",S.motif);on("#cEdge",S.edge);on("#cPallu",S.pallu);on("#cFabric",S.fabric);
+  if(key!==lastKey){lastKey=key;paintTex(MT,design());if(G)G.retex();const c=$("#strip");c.getContext("2d").drawImage(MT.c,0,0,c.width,c.height)}
+  const ob=$("#order");ob.disabled=S.ordered;if(!ob.classList.contains("busy"))ob.textContent=S.ordered?"Ordered ✓":"Place sample order";
+  const g=$("#gname");if(document.activeElement!==g)g.value=S.name;
+  save();
+}
+function aBind(){const w=WEAVES[WK[A.i]];$$("[data-a]").forEach(e=>e.textContent=w[e.dataset.a]);$$("#aChips .chip").forEach((b,i)=>{b.classList.toggle("on",i===A.i);b.setAttribute("aria-pressed",i===A.i)})}
+function onPick(){if((VIS.loom||0)>0)$$('[data-b="picks"]').forEach(e=>e.textContent=S.picks.toLocaleString("en-IN"));if(S.picks%12===0)save()}
+
+/* ---------- sound: a tanpura drone and a shuttle clack, both made in the browser ---------- */
+let ac=null,out=null,soundOn=false,droneT=0;
+function audio(){if(!ac){try{ac=new(window.AudioContext||window.webkitAudioContext)();out=ac.createGain();out.gain.value=.55;out.connect(ac.destination)}catch(e){ac=null}}return ac}
+function pluck(f,when,gain){const g=ac.createGain(),lp=ac.createBiquadFilter();lp.type="lowpass";lp.frequency.setValueAtTime(2400,when);lp.frequency.exponentialRampToValueAtTime(420,when+2.8);
+  g.gain.setValueAtTime(0,when);g.gain.linearRampToValueAtTime(gain,when+.03);g.gain.exponentialRampToValueAtTime(.0008,when+3.6);lp.connect(g).connect(out);
+  [1,1.003].forEach(k=>{const o=ac.createOscillator();o.type="sawtooth";o.frequency.value=f*k;o.connect(lp);o.start(when);o.stop(when+3.7)})}
+function drone(){if(!soundOn||!ac)return;const t0=ac.currentTime+.05;[98,130.81,130.81,65.41].forEach((f,i)=>pluck(f,t0+i*.7,i===3?.15:.09));droneT=setTimeout(drone,2800)}
+function clack(){if(!soundOn||!ac)return;const b=ac.createBuffer(1,ac.sampleRate*.06|0,ac.sampleRate),d=b.getChannelData(0);for(let i=0;i<d.length;i++)d[i]=(Math.random()*2-1)*Math.pow(1-i/d.length,3);
+  const s=ac.createBufferSource(),bp=ac.createBiquadFilter(),g=ac.createGain();s.buffer=b;bp.type="bandpass";bp.frequency.value=1700;bp.Q.value=2;g.gain.value=.6;s.connect(bp).connect(g).connect(out);s.start()}
+$("#snd").addEventListener("click",()=>{soundOn=!soundOn;const b=$("#snd");b.setAttribute("aria-pressed",soundOn);b.textContent=soundOn?"Tanpura on":"Tanpura off";
+  if(soundOn){if(!audio()){toast("Sound isn't available in this browser.");soundOn=false;return}ac.resume().catch(()=>{});drone()}else clearTimeout(droneT)});
+
+/* ---------- Higgsfield film slots ---------- */
+const films=Object.entries(FILM).filter(([,f])=>f).map(([mv,f])=>{const v=document.createElement("video");v.muted=true;v.playsInline=true;v.preload="auto";v.src=f;$("#films").appendChild(v);return{m:M[mv],v}});
+function drawFilms(t){for(const F of films){const m=F.m,p=ramp(t,m.a,m.b),o=t>m.a&&t<m.b?Math.min(1,p*8,(1-p)*8):0;F.v.style.opacity=o;if(o>0&&F.v.duration&&!F.v.seeking){const w=p*F.v.duration;if(Math.abs(F.v.currentTime-w)>.03)F.v.currentTime=w}}}
+
+/* ---------- scroll engine ---------- */
+let tT=0,tS=0,lastNow=0,lastY=-1,dir=1,lastMove=0,lastChk=0,auto=false,hands=false,anim=null,lastHold=null,menuOpen=false;
+function render(t,dt,time){
+  let scr=0;
+  for(const h of HOLDS){const s=scs[h.name],last=h.i===HOLDS.length-1,oin=h.i===0?1:ramp(t,h.a-.18,h.a-.02),oout=last?1:1-ramp(t,h.b+.02,h.b+.18),o=Math.min(oin,oout);
+    VIS[h.name]=o;setVis(s,o);if(o>0)s.style.transform=`translate3d(0,${((1-oin)*22-(1-oout)*16).toFixed(1)}px,0)`;scr+=o*h.scr}
+  scrim.style.opacity=Math.min(1,scr).toFixed(3);
+  if(G)G.update(t,dt,time);
+  drawFilms(t);
+  const h=holdNear(t);if(h!==lastHold){lastHold=h;$$("#rail button,#hdr nav a").forEach(b=>b.classList.toggle("on",b.dataset.go===h.name))}
+}
+function frame(now){
+  const dt=Math.min(.05,(now-lastNow)/1000||.016);lastNow=now;
+  if(anim){const p=clamp((now-anim.t0)/anim.dur);scrollTo(0,lerp(anim.from,anim.to,anim.lin?p:eio(p)));if(p>=1){anim=null;auto=false}}
+  const y=scrollY;if(y!==lastY){if(lastY>=0)dir=Math.sign(y-lastY)||dir;lastY=y;lastMove=now}
+  tT=clamp(y/SU,0,total);const d=tT-tS;tS=RM||Math.abs(d)<1e-4?tT:tS+d*(1-Math.pow(.8,dt*60));
+  PT.speed=PT.acc;PT.acc=0;PT.sx+=(PT.x-PT.sx)*.05;PT.sy+=(PT.y-PT.sy)*.05;
+  if(G&&!LOWP&&PT.moved&&!PT.down){PT.moved=false;const h=holdNear(tS).name,r=(VIS[h]||0)>.5&&G.hits(PT.px,PT.py,h);$("#gl").style.cursor=r?(r.cloth?"grab":"pointer"):h==="loom"?"pointer":""}
+  render(tS,dt,now/1000);
+  if(now-lastChk>250){lastChk=now;snapCheck(now)}
+  requestAnimationFrame(frame);
+}
+function glideTo(t,dur,lin){auto=true;anim={from:scrollY,to:t*SU,t0:performance.now(),dur:dur*1000,lin:!!lin}}
+function snapCheck(now){if(auto||hands||PT.down||menuOpen||now-lastMove<300)return;const s=segAt(tT);if(s.kind!=="move")return;
+  const i=ORDER.indexOf(s),p=(tT-s.a)/s.len,tg=(dir>=0?p>.08:p>.92)?ORDER[i+1].a+.04:ORDER[i-1].b-.04;glideTo(tg,clamp(Math.abs(tg-tT)*2.2,.5,3.2))}
+function goTo(name){const h=T[name];if(!h)return;closeMenu();const target=h.a+Math.min(.06,h.len*.2),dist=Math.abs(target-tT);if(dist<.02)return;
+  if(dist>4.5){const v=$("#veil");v.classList.add("on");auto=true;anim=null;setTimeout(()=>{scrollTo(0,target*SU);tT=tS=target;lastY=scrollY;render(target,0,performance.now()/1000);setTimeout(()=>{v.classList.remove("on");auto=false},260)},340)}
+  else glideTo(target,clamp(dist*2.2,.7,7))}
+function tour(){const target=T.atlas.a+.05;if(tT>=target-.05)return goTo("thread");glideTo(target,clamp((target-tT)*2.6,4,32),true)}
+function measure(){vw=innerWidth;vh=innerHeight;if(Math.abs(vh-SU)>120||!$("#track").style.height||measure.w!==vw){SU=vh;measure.w=vw;$("#track").style.height=(total+1)*SU+"px"}if(G)G.resize()}
+function closeMenu(){menuOpen=false;$("#menu").classList.remove("on");$("#menu").setAttribute("aria-hidden","true");$("#menuBtn").setAttribute("aria-expanded","false")}
+
+/* ---------- input ---------- */
+const gl=$("#gl");
+addEventListener("pointermove",e=>{PT.acc+=Math.hypot(e.clientX-PT.px,e.clientY-PT.py);PT.px=e.clientX;PT.py=e.clientY;PT.x=e.clientX/vw*2-1;PT.y=-(e.clientY/vh*2-1);PT.moved=true;if(PT.down&&PT.down.grab&&G)G.dragTo(e.clientX,e.clientY)},{passive:true});
+gl.addEventListener("pointerdown",e=>{PT.down={x:e.clientX,y:e.clientY,grab:false};PT.px=e.clientX;PT.py=e.clientY;anim=null;auto=false;
+  const h=holdNear(tT).name;if(G&&(h==="studio"||h==="trunk")&&(VIS[h]||0)>.5&&G.grabAt(e.clientX,e.clientY)){PT.down.grab=true;try{gl.setPointerCapture(e.pointerId)}catch(_){}gl.style.cursor="grabbing"}});
+gl.addEventListener("touchstart",e=>{if(G&&G.grabbing)e.preventDefault()},{passive:false});
+gl.addEventListener("touchmove",e=>{if(G&&G.grabbing)e.preventDefault()},{passive:false});
+addEventListener("pointerup",e=>{const d=PT.down;PT.down=null;if(!d)return;if(d.grab){G.release();gl.style.cursor="grab";return}
+  if(e.target===gl&&Math.hypot(e.clientX-d.x,e.clientY-d.y)<7)canvasClick(e.clientX,e.clientY)});
+addEventListener("pointercancel",()=>{if(PT.down&&PT.down.grab&&G)G.release();PT.down=null});
+function throwShuttle(){if(G)G.throwShuttle();clack()}
+function canvasClick(x,y){const h=holdNear(tT).name;if(!G||(VIS[h]||0)<.5)return;if(h==="loom")return throwShuttle();const r=G.hits(x,y,h);if(!r)return;
+  if(r.spool)G.spin();else if(r.panel!==undefined){A.i=r.panel;aBind()}}
+["wheel","touchstart"].forEach(ev=>addEventListener(ev,()=>{if(PT.down&&PT.down.grab)return;anim=null;auto=false;if(ev==="touchstart")hands=true},{passive:true}));
+["touchend","touchcancel"].forEach(ev=>addEventListener(ev,()=>{hands=false;lastMove=performance.now()},{passive:true}));
+addEventListener("keydown",e=>{if(e.target.closest&&e.target.closest("input"))return;if(e.key==="Escape"){closeMenu();return}
+  const dn=["ArrowDown","PageDown"].includes(e.key)||(e.key===" "&&!(e.target.closest&&e.target.closest("button,a"))),up=["ArrowUp","PageUp"].includes(e.key);if(!dn&&!up)return;
+  e.preventDefault();const h=holdNear(tT);goTo(HOLDS[clamp(h.i+(dn?1:-1),0,HOLDS.length-1)].name)});
+document.addEventListener("click",e=>{const a=e.target.closest("[data-go]");if(a){e.preventDefault();goTo(a.dataset.go)}});
+$("#tour").addEventListener("click",tour);
+$("#throw").addEventListener("click",throwShuttle);
+$("#aPrev").addEventListener("click",()=>{A.i=(A.i+WK.length-1)%WK.length;aBind()});
+$("#aNext").addEventListener("click",()=>{A.i=(A.i+1)%WK.length;aBind()});
+$("#aStart").addEventListener("click",()=>{applyWeave(WK[A.i]);S.ordered=false;bind();goTo("studio");toast(`Starting from ${WEAVES[WK[A.i]].name}. Change anything you like.`)});
+$("#wind").addEventListener("click",e=>{const b=e.currentTarget,v=b.getAttribute("aria-pressed")!=="true";b.setAttribute("aria-pressed",v);if(G)G.wind(v)});
+$("#drop").addEventListener("click",e=>{if(!G)return;const d=G.drop();e.currentTarget.textContent=d?"Hang it again":"Let it fall"});
+$("#gname").addEventListener("input",e=>{S.name=e.target.value.slice(0,28);save()});
+$("#order").addEventListener("click",()=>{const b=$("#order");if(S.ordered||b.classList.contains("busy"))return;b.classList.add("busy");b.disabled=true;b.textContent="Warping the loom…";
+  setTimeout(()=>{b.classList.remove("busy");S.ordered=true;bind();toast(S.name?`Sample order placed for ${S.name}. Nothing was charged, and nothing was sent.`:"Sample order placed. Nothing was charged, and nothing was sent.")},1200)});
+$("#copy").addEventListener("click",async()=>{const v=k=>$(`[data-b="${k}"]`).textContent;
+  const txt=[`Taana saree ${v("ref")}`,`Started from ${v("weaveName")}`,`Body: ${v("bodyName")} · Border: ${v("borderName")}`,`Zari: ${v("zariName")}`,`Motifs: ${v("motifs")} · Pallu: ${v("palluName")}`,`Fabric: ${v("fabName")} · 5.5 m plus blouse piece`,`Sample price: ${v("price")}`,S.name?`Gift tag: ${S.name}`:""].filter(Boolean).join("\n");
+  try{await navigator.clipboard.writeText(txt);toast("Design copied. Paste it anywhere.")}catch(_){toast("Your browser kept the clipboard closed here.")}});
+$("#nl").addEventListener("submit",e=>{e.preventDefault();toast("Sign-up is switched off on this concept site.")});
+$("#menuBtn").addEventListener("click",()=>{menuOpen=true;$("#menu").classList.add("on");$("#menu").setAttribute("aria-hidden","false");$("#menuBtn").setAttribute("aria-expanded","true")});
+$("#menuClose").addEventListener("click",closeMenu);
+addEventListener("resize",measure);
+
+/* ---------- start ---------- */
+(async function start(){
+  const bar=$("#lbar"),step=p=>{bar.style.width=p+"%"},tick=()=>new Promise(r=>setTimeout(r,20));
+  if("scrollRestoration" in history)history.scrollRestoration="manual";
+  step(12);buildUI();aBind();bind();measure();step(30);await tick();
+  try{G=initGL()}catch(e){console.error(e);G=null}
+  step(75);await tick();
+  if(G){G.retex();measure()}else{document.body.classList.add("flat");$("#lmsg").textContent="3D isn't available here, so you're seeing the flat version"}
+  try{await Promise.race([document.fonts.ready,new Promise(r=>setTimeout(r,1500))])}catch(_){}
+  step(100);scrollTo(0,0);setTimeout(()=>$("#load").classList.add("off"),G?250:1400);
+  requestAnimationFrame(frame);
+})();
+}
+</script>
+</body>
+</html>

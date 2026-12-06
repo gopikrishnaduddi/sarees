@@ -1,0 +1,34 @@
+# OS clutter
+.DS_Store
+Thumbs.db
+desktop.ini
+
+# Editors
+.vscode/
+.idea/
+*.swp
+*~
+
+# Dependencies and builds (if you add tooling later)
+node_modules/
+dist/
+build/
+.cache/
+
+# Logs
+*.log
+npm-debug.log*
+
+# Secrets and local settings
+.env
+.env.*
+!.env.example
+
+# Hosting
+.vercel/
+.netlify/
+
+# Raw Higgsfield downloads: keep the masters out of git, commit only the
+# compressed clips the page plays from assets/film/
+assets/film/raw/
+*.mov
